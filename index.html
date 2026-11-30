@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看门猫「叼叼」· 原型 v0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f7f0e1;
+    color: #4a3826;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 16px 40px;
+  }
+  h1 { font-size: 24px; letter-spacing: 2px; }
+  .sub { color: #9a7d55; font-size: 13px; margin-top: 6px; }
+  .stage {
+    margin-top: 26px; width: min(430px, 92vw);
+    background: #fffaf0; border: 2px solid #e5d3ac; border-radius: 18px;
+    padding: 22px 18px 18px; text-align: center;
+    box-shadow: 0 6px 24px rgba(120, 90, 40, .12);
+    position: relative;
+  }
+  .bubble {
+    background: #fff; border: 2px solid #e5d3ac; border-radius: 14px;
+    padding: 12px 14px; font-size: 15px; line-height: 1.6; min-height: 56px;
+    position: relative;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -10px;
+    transform: translateX(-50%);
+    border: 10px solid transparent; border-top-color: #e5d3ac; border-bottom: 0;
+  }
+  .cat { width: 230px; max-width: 70vw; margin-top: 20px; animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+  .cat.excited { animation: hop .45s ease-in-out 3; }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .trash {
+    position: absolute; right: 16px; bottom: 14px; font-size: 13px;
+    background: #efe3c8; border: 1px dashed #b89b5e; border-radius: 10px;
+    padding: 6px 10px; cursor: pointer; display: none;
+  }
+  .coins { margin-top: 14px; font-size: 14px; color: #9a7d55; }
+  .coins b { color: #c8871a; font-size: 17px; }
+  .btns { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button {
+    font: inherit; font-size: 14px; cursor: pointer;
+    background: #fff; color: #4a3826;
+    border: 2px solid #d9bd85; border-radius: 999px; padding: 8px 16px;
+  }
+  button:hover { background: #fdf3da; }
+  button.on { background: #f3c96b; border-color: #c8871a; }
+  .pets { margin-top: 26px; width: min(430px, 92vw); display: grid; gap: 12px; }
+  .pet {
+    background: #fffaf0; border: 2px solid #e5d3ac; border-radius: 14px; padding: 14px 16px;
+  }
+  .pet h2 { font-size: 16px; }
+  .pet .kind { color: #9a7d55; font-size: 12px; margin-top: 2px; }
+  .pet .row { display: flex; justify-content: space-between; font-size: 13px; margin-top: 8px; }
+  .pet .row span:first-child { color: #9a7d55; }
+  footer { margin-top: 30px; color: #b39b6d; font-size: 12px; text-align: center; line-height: 1.8; }
+</style>
+</head>
+<body>
+  <h1>看门猫「叼叼」</h1>
+  <div class="sub">露比工坊一号项目 · 原型 v0 · 它不干活，只看、只报、只陪聊</div>
+
+  <div class="stage">
+    <div class="bubble" id="bubble">没消息就是好消息。我眯会儿，有动静我叼鱼来喊你。</div>
+    <img class="cat" id="cat" src="assets/diaodiao.png" alt="叼叼">
+    <div class="trash" id="trash">一袋来历不明的垃圾（点一下清理 +1 金币）</div>
+    <div class="coins">金币：<b id="coins">0</b> 枚（只能换贴纸和台词，概不兑现）</div>
+    <div class="btns">
+      <button data-s="sleep" class="on">睡觉</button>
+      <button data-s="fish">叼鱼报喜</button>
+      <button data-s="trash">叼垃圾</button>
+      <button data-s="treat">每日奖励（22:00）</button>
+    </div>
+  </div>
+
+  <div class="pets" id="pets"></div>
+
+  <footer>李李梵缘 × 露比 联名出品<br>数据源 status.json · 奖励永不承诺真钱 · 不做肝游</footer>
+
+<script>
+  const LINES = {
+    sleep: "没消息就是好消息。我眯会儿，有动静我叼鱼来喊你。",
+    fish:  "报——！有成绩了。鱼给你，我的工钱是摸头，概不赊账。",
+    trash: "这袋……不是我拉的。好吧是我。点一下收了，给你一枚金币当封口费。",
+    treat: "今日份的。别感动，明天还有——只要你别把我关掉。"
+  };
+  const PETS = [
+    { name: "Quiet Falcon 4K Chess", kind: "tiny-chess-01 · ≤4KB 国际象棋引擎 · 奖池 $500",
+      status: "已进决赛", detail: "练习分 Elo 1,451", next: "11 月 24 日出最终名次" },
+    { name: "Quiet Falcon Token Radar", kind: "token-radar-01 · 空投价值雷达 · 奖池 $1,325",
+      status: "已提交，开发评分待出", detail: "看板 198 个协议，观察名单 40/40", next: "12 月 14 日截止" }
+  ];
+  let coins = 0;
+  const bubble = document.getElementById('bubble');
+  const cat = document.getElementById('cat');
+  const trash = document.getElementById('trash');
+  const coinEl = document.getElementById('coins');
+  document.getElementById('pets').innerHTML = PETS.map(p => `
+    <div class="pet"><h2>${p.name}</h2><div class="kind">${p.kind}</div>
+    <div class="row"><span>状态</span><span>${p.status}</span></div>
+    <div class="row"><span>详情</span><span>${p.detail}</span></div>
+    <div class="row"><span>下一步</span><span>${p.next}</span></div></div>`).join('');
+  document.querySelectorAll('button[data-s]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('button[data-s]').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const s = btn.dataset.s;
+      bubble.textContent = LINES[s];
+      trash.style.display = s === 'trash' ? 'block' : 'none';
+      cat.classList.remove('excited'); void cat.offsetWidth;
+      if (s === 'fish' || s === 'treat') cat.classList.add('excited');
+      if (s === 'treat') { coins += 1; coinEl.textContent = coins; }
+    });
+  });
+  trash.addEventListener('click', () => {
+    trash.style.display = 'none';
+    coins += 1; coinEl.textContent = coins;
+    bubble.textContent = "收好了。金币到账——这事天知地知，你知我知。";
+  });
+</script>
+</body>
+</html>
